@@ -2,9 +2,11 @@
 
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec3 inNormal;
+layout(location = 2) in vec2 inUV; // <--- ВАЖНО: объявление на вход
 
 layout(location = 0) out vec3 fragPos;
 layout(location = 1) out vec3 fragNormal;
+layout(location = 2) out vec2 fragUV; // <--- ВАЖНО: объявление на выход
 
 layout(binding = 0) uniform SceneUniforms {
     mat4 view_projection;
@@ -24,8 +26,8 @@ layout(binding = 1) uniform ModelUniforms {
 void main() {
     vec4 worldPos = model.model * vec4(inPosition, 1.0);
     fragPos = worldPos.xyz;
-    // Нормали трансформируем только матрицей модели (предполагаем, что масштаб равномерный)
     fragNormal = mat3(transpose(inverse(model.model))) * inNormal;
+    fragUV = inUV; // <--- Передача дальше
     
     gl_Position = scene.view_projection * worldPos;
 }

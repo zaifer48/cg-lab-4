@@ -12,7 +12,8 @@ namespace application {
 
     struct Vertex {
         glm::vec3 pos;
-        glm::vec3 normal; // НОВОЕ: нормаль вершины
+        glm::vec3 normal;
+        glm::vec2 uv;     // НОВОЕ: текстурные координаты (u, v)
 
         static VkVertexInputBindingDescription getBindingDescription() {
             VkVertexInputBindingDescription b{};
@@ -22,23 +23,33 @@ namespace application {
             return b;
         }
 
-        static std::array<VkVertexInputAttributeDescription, 2> getAttributeDescriptions() {
-            std::array<VkVertexInputAttributeDescription, 2> a{};
-            // Позиция
+        // ВАЖНО: размер массива изменен с 2 на 3
+        static std::array<VkVertexInputAttributeDescription, 3> getAttributeDescriptions() {
+            std::array<VkVertexInputAttributeDescription, 3> a{};
+
+            // Атрибут 0: Позиция
             a[0].binding = 0;
             a[0].location = 0;
             a[0].format = VK_FORMAT_R32G32B32_SFLOAT;
             a[0].offset = offsetof(Vertex, pos);
-            // Нормаль
+
+            // Атрибут 1: Нормаль
             a[1].binding = 0;
             a[1].location = 1;
             a[1].format = VK_FORMAT_R32G32B32_SFLOAT;
             a[1].offset = offsetof(Vertex, normal);
+
+            // Атрибут 2: Текстурные координаты (UV)
+            a[2].binding = 0;
+            a[2].location = 2;
+            a[2].format = VK_FORMAT_R32G32_SFLOAT; // Двумерный вектор (float, float)
+            a[2].offset = offsetof(Vertex, uv);
+
             return a;
         }
     };
 
-    // Данные всей сцены (камера, свет)
+    // Данные всей сцены (камера, свет) - остаются без изменений
     struct SceneUniforms {
         glm::mat4 view_projection;
         glm::vec4 camera_position;
@@ -47,7 +58,7 @@ namespace application {
         glm::vec4 ambient_light;       // rgb = рассеянный свет
     };
 
-    // Данные конкретного объекта (матрица, материал)
+    // Данные конкретного объекта (матрица, материал) - остаются без изменений
     struct ModelUniforms {
         glm::mat4 model;
         glm::vec4 albedo;       // базовый цвет
