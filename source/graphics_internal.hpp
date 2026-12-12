@@ -28,6 +28,8 @@ struct Context {
 struct FrameData {
 	VkFramebuffer framebuffer;
 	VkCommandBuffer command_buffer;
+	VkImageView swapchain_image_view;
+	VkImage swapchain_image;
 };
 
 extern Context context;

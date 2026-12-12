@@ -389,7 +389,7 @@ Context context;
 bool initialize(GLFWwindow* const window) {
 	vkb::InstanceBuilder ib;
 
-	auto ibr = ib.require_api_version(VK_MAKE_VERSION(1, 1, 0))
+	auto ibr = ib.require_api_version(VK_MAKE_VERSION(1, 3, 0))
 				 .request_validation_layers()
 				 .build();
 
@@ -406,9 +406,15 @@ bool initialize(GLFWwindow* const window) {
 
 	vkb::PhysicalDeviceSelector pds(vkb_instance, vk_surface);
 
+	// ÂÊËÞ×ÀÅÌ DYNAMIC RENDERING (Ëåêöèÿ 7, ñòð. 16)
+	VkPhysicalDeviceVulkan13Features vk13_features{};
+	vk13_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+	vk13_features.dynamicRendering = VK_TRUE;
+
 	auto pds_result = pds.prefer_gpu_device_type(vkb::PreferredDeviceType::discrete)
-						 .require_present()
-						 .select();
+		.set_required_features_13(vk13_features) // <--- ÄÎÁÀÂËÅÍÀ ÝÒÀ ÑÒÐÎÊÀ
+		.require_present()
+		.select();
 	if (!pds_result) {
 		std::cerr << pds_result.error().message() << '\n';
 		return false;
@@ -747,6 +753,8 @@ retry_acquire:
 	return {
 		.framebuffer = vk_framebuffers[vk_swapchain_current_image],
 		.command_buffer = vk_command_buffer,
+		.swapchain_image_view = vk_swapchain_image_views[vk_swapchain_current_image],
+		.swapchain_image = vk_swapchain_images[vk_swapchain_current_image],
 	};
 }
 

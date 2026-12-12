@@ -1,7 +1,6 @@
 #pragma once
 
 #include "graphics_internal.hpp"
-
 #include <array>
 #include <cstddef>
 #include <glm/glm.hpp>
@@ -13,58 +12,40 @@ namespace application {
     struct Vertex {
         glm::vec3 pos;
         glm::vec3 normal;
-        glm::vec2 uv;     // НОВОЕ: текстурные координаты (u, v)
+        glm::vec2 uv;
+        glm::vec3 color;
 
         static VkVertexInputBindingDescription getBindingDescription() {
             VkVertexInputBindingDescription b{};
-            b.binding = 0;
-            b.stride = sizeof(Vertex);
-            b.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+            b.binding = 0; b.stride = sizeof(Vertex); b.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
             return b;
         }
 
-        // ВАЖНО: размер массива изменен с 2 на 3
-        static std::array<VkVertexInputAttributeDescription, 3> getAttributeDescriptions() {
-            std::array<VkVertexInputAttributeDescription, 3> a{};
-
-            // Атрибут 0: Позиция
-            a[0].binding = 0;
-            a[0].location = 0;
-            a[0].format = VK_FORMAT_R32G32B32_SFLOAT;
-            a[0].offset = offsetof(Vertex, pos);
-
-            // Атрибут 1: Нормаль
-            a[1].binding = 0;
-            a[1].location = 1;
-            a[1].format = VK_FORMAT_R32G32B32_SFLOAT;
-            a[1].offset = offsetof(Vertex, normal);
-
-            // Атрибут 2: Текстурные координаты (UV)
-            a[2].binding = 0;
-            a[2].location = 2;
-            a[2].format = VK_FORMAT_R32G32_SFLOAT; // Двумерный вектор (float, float)
-            a[2].offset = offsetof(Vertex, uv);
-
+        static std::array<VkVertexInputAttributeDescription, 4> getAttributeDescriptions() {
+            std::array<VkVertexInputAttributeDescription, 4> a{};
+            a[0] = { 0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, pos) };
+            a[1] = { 1, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, normal) };
+            a[2] = { 2, 0, VK_FORMAT_R32G32_SFLOAT, offsetof(Vertex, uv) };
+            a[3] = { 3, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, color) };
             return a;
         }
     };
 
-    // Данные всей сцены (камера, свет) - остаются без изменений
     struct SceneUniforms {
         glm::mat4 view_projection;
+        glm::mat4 light_view_projection; // НОВОЕ: матрица для теней
         glm::vec4 camera_position;
-        glm::vec4 dir_light_direction; // xyz = направление, w = интенсивность
-        glm::vec4 dir_light_color;     // rgb = цвет света
-        glm::vec4 ambient_light;       // rgb = рассеянный свет
+        glm::vec4 dir_light_direction;
+        glm::vec4 dir_light_color;
+        glm::vec4 ambient_light;
     };
 
-    // Данные конкретного объекта (матрица, материал) - остаются без изменений
     struct ModelUniforms {
-        glm::mat4 model;
-        glm::vec4 albedo;       // базовый цвет
-        glm::vec4 specular;     // цвет блика
-        float shininess;        // коэффициент блеска
-        float _pad[3];          // выравнивание
+        glm::mat4 models[4]; // [0] = карта, [1], [2], [3] = октаэдры
+        glm::vec4 albedo;
+        glm::vec4 specular;
+        float shininess;
+        float _pad[3];
     };
 
     bool initialize();
@@ -72,4 +53,4 @@ namespace application {
     void update(double time);
     void render(const graphics::internal::FrameData& fd);
 
-} // namespace application
+}
